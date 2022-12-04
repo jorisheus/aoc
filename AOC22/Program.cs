@@ -4,7 +4,9 @@
 var helpers = new List<ILittleHelper>
 {
     new HelperDay1(),
-    new HelperDay2()
+    new HelperDay2(),
+    new HelperDay3(),
+    new HelperDay4(),
 };
 
 
