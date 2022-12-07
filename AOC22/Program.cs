@@ -8,6 +8,8 @@ var helpers = new List<ILittleHelper>
     new HelperDay3(),
     new HelperDay4(),
     new HelperDay5(),
+    new HelperDay6(),
+    new HelperDay7(),
 };
 
 
