@@ -4,114 +4,112 @@ public class HelperDay8 : ILittleHelper
 {
     public string SolvePuzzle(string input)
     {
-        var lines = input.Split(Environment.NewLine);
-        var structure = BuildStructure(lines);
-
-        var totalsize = TotalOfDirsUnder(structure, 100000);
-        var dirSizeToRemove = DirectoryToRemove(structure, 70000000, 30000000).Size;
+        var grid = ReadGrid(input.Split(Environment.NewLine));
         
-        return totalsize + Environment.NewLine + dirSizeToRemove;
+        return GetVisibilityCount(grid) + Environment.NewLine + GetHighestDistanceScore(grid);
     }
 
-    public int TotalOfDirsUnder(Directory structure, int maxSize)
+    public int GetVisibilityCount(int[][] grid)
     {
-        var runningTotal = structure.Directories.Where(d => d.Value.Size <= maxSize).Sum(d => d.Value.Size);
-        runningTotal += structure.Directories.Sum(d => TotalOfDirsUnder(d.Value, maxSize));
-        return runningTotal;
-    }
-    
-    public Directory DirectoryToRemove(Directory structure, int disksize, int requiredUnusedSpace)
-    {
-        var unusedSpace = disksize - structure.Size;
-        var neededSpace = requiredUnusedSpace - unusedSpace;
-
-        var directories = GetDirectoriesAboveSize(structure, neededSpace);
-        return directories.OrderBy(d => d.Size).First();
-    }
-
-    public List<Directory> GetDirectoriesAboveSize(Directory structure, int minSize)
-    {
-        var dirs = structure.Directories.Where(d => d.Value.Size >= minSize).Select(d => d.Value).ToList();
-        dirs.AddRange(structure.Directories.SelectMany(d => GetDirectoriesAboveSize(d.Value, minSize)));
-        return dirs;
-    }
-
-    public Directory BuildStructure(string[] lines)
-    {
-        var root = new Directory
+        var xLength = grid[0].Length;
+        var visibilityCount = grid.Length * 2 + (xLength - 2) * 2;
+        
+        for(int y = 1; y< grid.Length - 1; y++)
         {
-            Name = "root"
-        };
-
-        var currentDir = root;
-
-        foreach (var line in lines)
-        {
-            var cdCommand = Regex.Match(line, @"\$ cd (.*)");
-            if (cdCommand.Success)
+            for (int x = 1; x < xLength - 1; x++)
             {
-                var dir = cdCommand.Groups[1].Value;
+                var compareTo = grid[y][x];
                 
-                if (dir == "/")
+                
+                var compareArray = new int[]
                 {
-                    currentDir = root;
-                    continue;
-                }
-
-                if (dir == "..")
-                {
-                    currentDir = currentDir.Parent;
-                    continue;
-                }
-
-                if (!currentDir.Directories.ContainsKey(dir))
-                {
-                    currentDir.Directories.Add(dir, new Directory{Name = dir, Parent = currentDir});
-                }
-
-                currentDir = currentDir.Directories[dir];
-            }
-            else if (line == "$ ls")
-            {
-                continue;
-            }
-            else 
-            {
-                var dirListing = Regex.Match(line, @"dir (.*)");
-                if (dirListing.Success)
-                {
-                    var dir = dirListing.Groups[1].Value;
-                    if (!currentDir.Directories.ContainsKey(dir))
-                    {
-                        currentDir.Directories.Add(dir, new Directory{Name = dir, Parent = currentDir});
-                    }
-                }
-                else
-                {
-                    var fileListing = Regex.Match(line, @"([0-9]+) (.*)");
-                    if (fileListing.Success)
-                    {
-                        currentDir.Files.Add(new File(fileListing.Groups[2].Value, int.Parse(fileListing.Groups[1].Value)));
-                    }
-                }
+                    GetHightest(grid, new Range(x, x), new Range(0, y - 1)),
+                    GetHightest(grid, new Range(x, x), new Range(y + 1, grid.Length - 1)),
+                    GetHightest(grid, new Range(0, x - 1), new Range(y, y)),
+                    GetHightest(grid, new Range(x + 1, xLength - 1), new Range(y, y))
+                };
+                if (compareArray.Any(c => c < compareTo))
+                    visibilityCount++;
             }
         }
 
-        return root;
+        return visibilityCount;
+    }
+
+    private int GetHightest(int[][] grid, Range xr, Range yr)
+    {
+        var highest = 0;
+        for (int y = yr.Start.Value; y <= yr.End.Value; y++)
+        for (int x = xr.Start.Value; x <= xr.End.Value; x++)
+        {
+            if (highest < grid[y][x])
+                highest = grid[y][x];
+        }
+
+        return highest;
     }
     
-    public class Directory
+    public int GetHighestDistanceScore(int[][] grid)
     {
-        public string Name { get; set; }
+        var xLength = grid[0].Length;
+        var highestDistanceScore = 0;
         
-        public Directory Parent { get; set; }
-        public Dictionary<string, Directory> Directories { get; } = new();
-        public List<File> Files { get; } = new();
+        for(int y = 1; y< grid.Length - 1; y++)
+        {
+            for (int x = 1; x < xLength - 1; x++)
+            {
+                var score = GetDistanceScore(grid, x, y);
+                if (score > highestDistanceScore)
+                    highestDistanceScore = score;
+            }
+        }
 
-        public int Size => Directories.Sum(d => d.Value.Size) + Files.Sum(f => f.Size);
+        return highestDistanceScore;
     }
 
-    public record File(string Name, int Size);
+    public int GetDistanceScore(int[][] grid, int x, int y)
+    {
+        var linex = grid[y].Skip(x).ToArray();
+        var linexBefore = grid[y].Take(x + 1).Reverse().ToArray();
+        var lineY = new int[grid.Length];
+        for (int ypos = 0; ypos < grid.Length; ypos++)
+            lineY[ypos] = grid[ypos][x];
+        
+        var liney = lineY.Skip(y).ToArray();
+        var lineyBefore = lineY.Take(y + 1).Reverse().ToArray();
 
+        return
+            GetDistanceToNext(linex) *
+            GetDistanceToNext(linexBefore) *
+            GetDistanceToNext(liney) *
+            GetDistanceToNext(lineyBefore);
+    }
+    
+    private int GetDistanceToNext(int[] line)
+    {
+        if (line.Length == 1) return 0;
+        for (int y = 1; y< line.Length; y ++)
+        {
+            if (line[0] <= line[y])
+                return y;
+        }
 
+        return line.Length - 1;
+    }
+
+    public int[][] ReadGrid(string[] rows)
+    {
+        var result = new int[rows.Length][];
+        for(int y = 0; y< rows.Length; y++)
+        {
+            var inputRow = rows[y];
+            var row = result[y] = new int[inputRow.Length];
+            for (int x = 0; x < inputRow.Length; x++)
+            {
+                row[x] = int.Parse(inputRow[x].ToString());
+            }
+        }
+
+        return result;
+    }
 }
