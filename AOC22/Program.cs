@@ -11,6 +11,7 @@ var helpers = new List<ILittleHelper>
     new HelperDay6(),
     new HelperDay7(),
     new HelperDay8(),
+    new HelperDay9(),
 };
 
 
@@ -29,3 +30,5 @@ for (var i = 0; i < helpers.Count; i++)
     
     File.WriteAllText($"output-{i+1}.txt", output);
 }
+
+Console.ReadKey();
