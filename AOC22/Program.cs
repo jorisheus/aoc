@@ -14,13 +14,17 @@ var helpers = new List<ILittleHelper>
     new HelperDay9(),
     new HelperDay10(),
     new HelperDay11(),
+    new HelperDay12(),
+    new HelperDay13(),
+    new HelperDay14(),
+    new HelperDay15(),
 };
 
 
 Console.WriteLine("Hello, World!");
 Console.WriteLine("This is advent of code 2022...");
 
-for (var i = 0; i < helpers.Count; i++)
+for (var i = 14; i < helpers.Count; i++)
 {
     var path = $"input-{i + 1}.txt";
     if (!File.Exists(path)) continue;
