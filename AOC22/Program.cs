@@ -1,6 +1,8 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
 
+using AOC22;
+
 var helpers = new List<ILittleHelper>
 {
     new HelperDay1(),
@@ -19,23 +21,22 @@ var helpers = new List<ILittleHelper>
     new HelperDay14(),
     new HelperDay15(),
     new HelperDay16(),
+    new HelperDay17(),
 };
 
 
 Console.WriteLine("Hello, World!");
 Console.WriteLine("This is advent of code 2022...");
 
-for (var i = 15; i < helpers.Count; i++)
-{
-    var path = $"input-{i + 1}.txt";
-    if (!File.Exists(path)) continue;
+var day = 12;
 
-    var input = File.ReadAllText(path);
-    var output = helpers[i].SolvePuzzle(input);
-    
-    Console.WriteLine($"Output for day {i+1}: {output}");
-    
-    File.WriteAllText($"output-{i+1}.txt", output);
-}
+var path = $"input-{day}.txt";
+
+var input = File.ReadAllText(path);
+var output = helpers[day-1].SolvePuzzle(input);
+
+Console.WriteLine($"Output for day {day}: {output}");
+
+File.WriteAllText($"output-{day}.txt", output);
 
 Console.ReadKey();

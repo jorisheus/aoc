@@ -1,5 +1,4 @@
 ﻿using System.Drawing;
-using System.Text.RegularExpressions;
 
 public class HelperDay12 : ILittleHelper
 {
@@ -10,7 +9,10 @@ public class HelperDay12 : ILittleHelper
         grid.FillGrid();
         var distance = grid.GetDistanceAtEnd();
         
-        return distance + Environment.NewLine;
+        grid.EmptyGrid();
+        var shortest = grid.FillGridPartTwo();
+        
+        return distance + Environment.NewLine + shortest;
     }
 
     public class Grid
@@ -36,8 +38,50 @@ public class HelperDay12 : ILittleHelper
 
         public void FillGrid()
         {
+            
             var toVisit = new Queue<Vector>();
             toVisit.Enqueue(_grid[_start.Y][_start.X]);
+            WalkGrid(toVisit);
+
+            /*toVisit = new Queue<Vector>(_grid.SelectMany(g => g.Where(r => r.Distance != int.MaxValue).Select(r => r)));
+            WalkGrid(toVisit);*/
+        }
+        
+        public int FillGridPartTwo()
+        {
+            var options = _grid.SelectMany(r => r.Where(c => c.Altitude == 'a').Select(c => c)).ToList();
+
+            var minPath = int.MaxValue;
+            foreach (var option in options)
+            {
+                option.Distance = 0;
+                var toVisit = new Queue<Vector>();
+                toVisit.Enqueue(option);
+                WalkGrid(toVisit);    
+                if(minPath > GetDistanceAtEnd())
+                {
+                    minPath = GetDistanceAtEnd();
+                    Console.WriteLine($"Found lower distance: {minPath}");
+                }
+
+                EmptyGrid();
+            }
+
+            return minPath;
+        }
+
+        public void EmptyGrid()
+        {
+            foreach (var vector in _grid.SelectMany(v => v))
+            {
+                vector.Distance = int.MaxValue;
+                vector.Enqueued = false;
+                vector.Visited = false;
+            }
+        }
+
+        private void WalkGrid(Queue<Vector> toVisit)
+        {
             var currentAlt = '`';
 
             while (toVisit.Count > 0)
@@ -47,7 +91,7 @@ public class HelperDay12 : ILittleHelper
                 if (currentAlt != v.Altitude)
                 {
                     currentAlt = v.Altitude;
-                    Console.WriteLine($"{currentAlt}: {v.Distance:000}: {v.X:000}.{v.Y:000}: {toVisit.Count:000000}");
+                    //Console.WriteLine($"{currentAlt}: {v.Distance:000}: {v.X:000}.{v.Y:000}: {toVisit.Count:000000}");
                 }
 
                 var neighbours = new List<Vector>();
@@ -57,7 +101,7 @@ public class HelperDay12 : ILittleHelper
                 if (v.X < _bounds.X - 1)  neighbours.Add(_grid[v.Y][v.X + 1]);
 
                 foreach (var neighbour in neighbours)
-                {
+                { 
                     if (neighbour.Altitude <= v.Altitude + 1)
                     {
                         if (neighbour.Distance > v.Distance + 1)
@@ -65,9 +109,12 @@ public class HelperDay12 : ILittleHelper
                             neighbour.Distance = v.Distance + 1;
                             neighbour.Visited = false;
                             neighbour.Enqueued = false;
-                            if (neighbour.Altitude == '{')
+                            if (neighbour.X == _end.X && neighbour.Y == _end.Y)
                                 return;
                         }
+                        //Abcdcc
+                        //abcdbc
+                        //abcdEd
                         
                         if(neighbour is {Visited: false, Enqueued: false})
                         {
@@ -99,7 +146,7 @@ public class HelperDay12 : ILittleHelper
         {
             X = x;
             Y = y;
-            Altitude = altitude == 'S' ? '`' : altitude == 'E' ? '{' : altitude;
+            Altitude = altitude == 'S' ? 'a' : altitude == 'E' ? 'z' : altitude;
             if (altitude == 'S') Distance = 0;
         }
     }
