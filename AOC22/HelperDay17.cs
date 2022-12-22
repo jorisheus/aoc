@@ -50,28 +50,44 @@ public class HelperDay17 : ILittleHelper
             }),
         };
 
-        var blockCount = 1000000000000;
+        var blockCount = 805;
         var grid = new Grid(7, input);
         for (long i = 0; i < blockCount; i++)
         {
             var block = blocks[(int)(i % 5)];
             grid.DropBlock(block);
             
-            if(i % 10000000 == 0)
+            if(i % 1000 == 0)
                 Console.WriteLine($"Fallen blocks at {(100 * i / (float)blockCount):00.0000}%; height is {grid.TotalHeight}");
             
         }
         
         /*
+A// 2671 rows
+B// 5952x voorkomen
+C// in 10091000 blokken
+
+D//totaal te vallen: 1000000000000
+
+E: C/B // 1,695 blokken per reeks
+F: D/E/// 589,970,501 reeksen
+G: FxA// aantal rijen = 1,575,811,208,171
+
+I: D%E// modulo blokken = 805
+// 1316 rijen
+
+// TOtaal = 1575811209487
+         */
+        
         var gridRev = grid.Rows.ToList();
         gridRev.Reverse();
 
         var b = new StringBuilder();
         foreach (var row in gridRev)
         {
-            b.AppendLine($"|{string.Join(null, row.Select(r => r ? "#" : "."))}|");
-        }*/
-        return grid.TotalHeight.ToString();
+            b.AppendLine($"|{string.Join(null, row.ToString("x2"))}|");
+        }
+        return b + grid.TotalHeight.ToString();
     }
 
     /*
@@ -103,11 +119,11 @@ public class HelperDay17 : ILittleHelper
 
         public void DropBlock(Block b)
         {
-            if (HeightOfFallenBlocks >= 100000)
+            /*if (HeightOfFallenBlocks >= 100000)
             {
                 _totalHeight += 99900;
                 _rows = _rows.Skip(99900).ToList();
-            }
+            }*/
             
             var left = 2;
 

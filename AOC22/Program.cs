@@ -28,7 +28,7 @@ var helpers = new List<ILittleHelper>
 Console.WriteLine("Hello, World!");
 Console.WriteLine("This is advent of code 2022...");
 
-var day = 12;
+var day = 17;
 
 var path = $"input-{day}.txt";
 
