@@ -22,13 +22,17 @@ var helpers = new List<ILittleHelper>
     new HelperDay15(),
     new HelperDay16(),
     new HelperDay17(),
+    new HelperDay18(),
+    new HelperDay19(),
+    new HelperDay20(),
+    new HelperDay21(),
 };
 
 
 Console.WriteLine("Hello, World!");
 Console.WriteLine("This is advent of code 2022...");
 
-var day = 17;
+var day = 19;
 
 var path = $"input-{day}.txt";
 
