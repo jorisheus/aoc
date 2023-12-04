@@ -1,4 +1,6 @@
-﻿public class HelperDay1 : ILittleHelper
+﻿using AOC23;
+
+public class HelperDay1 : ILittleHelper
 {
     private readonly List<long> _elvesCalories = new();
 

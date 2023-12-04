@@ -1,43 +1,42 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
 
+using AOC23;
+
 var helpers = new List<ILittleHelper>
 {
     new HelperDay1(),
+    new HelperDay2(),
 };
 
 
 Console.WriteLine("Hello, World!");
 Console.WriteLine("This is advent of code 2022...");
 
-var day = 1;
+var day = 2;
 
-var path = $"input-{day}.txt";
-var pathTest = $"input-{day}-test.txt";
-try
+var helper = helpers[day - 1];
+var tests = new List<(string File, Func<string, string> Solver)>
 {
+    ($"input-{day}-1-test.txt", helper.SolvePuzzle),
+    ($"input-{day}-2-test.txt", helper.SolvePuzzle2),
+    ($"input-{day}.txt", helper.SolvePuzzle),
+    ($"input-{day}.txt", helper.SolvePuzzle2),
+};
 
-    var inputTest = File.ReadAllText(pathTest);
-    //var outputTest = helpers[day-1].SolvePuzzle(inputTest);
-    var output2Test = helpers[day-1].SolvePuzzle2(inputTest);
-
-    //Console.WriteLine($"Output for day {day} TEST: {outputTest}");
-    Console.WriteLine($"Output for day {day} Part 2 TEST: {output2Test}");
-}
-catch (Exception e)
+foreach (var test in tests)
 {
-    Console.WriteLine(e);
-    throw;
+    try
+    {
+        if(!File.Exists(test.File)) continue;
+        var input = File.ReadAllText(test.File);
+        var output = test.Solver(input);
+        Console.WriteLine($"Output for day {day} {test.File}: {output}");
+    }
+    catch (Exception e)
+    {
+        Console.WriteLine($"Error occurred for day {day} {test.File}: {e.Message}");
+    }
 }
-
-
-var input = File.ReadAllText(path);
-var output = helpers[day-1].SolvePuzzle(input);
-var output2 = helpers[day-1].SolvePuzzle2(input);
-
-Console.WriteLine($"Output for day {day}: {output}");
-Console.WriteLine($"Output for day {day} Part 2: {output2}");
-
-File.WriteAllText($"output-{day}.txt", output);
 
 Console.ReadKey();
