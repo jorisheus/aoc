@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AOC22.Test", "AOC22.Test\AO
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AOC23", "AOC23\AOC23.csproj", "{0DE22677-CF86-4A59-B9BA-8D9FC21795AA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AOC26", "AOC26\AOC26.csproj", "{EAFA952E-312C-4234-8798-310291F98A4E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{0DE22677-CF86-4A59-B9BA-8D9FC21795AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0DE22677-CF86-4A59-B9BA-8D9FC21795AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0DE22677-CF86-4A59-B9BA-8D9FC21795AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EAFA952E-312C-4234-8798-310291F98A4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EAFA952E-312C-4234-8798-310291F98A4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EAFA952E-312C-4234-8798-310291F98A4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EAFA952E-312C-4234-8798-310291F98A4E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
